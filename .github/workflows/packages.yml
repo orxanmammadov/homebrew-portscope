@@ -48,3 +48,17 @@ jobs:
           if ((Get-FileHash package.zip).Hash -ne $asset.hash) { throw 'Checksum mismatch' }
           Expand-Archive package.zip -DestinationPath staging
           if ((& "./staging/$($manifest.bin)" --version) -ne "portscope $($manifest.version)") { throw 'Wrong version' }
+      - name: Install from the checked-out Scoop bucket
+        shell: pwsh
+        run: |
+          $env:SCOOP = Join-Path $env:RUNNER_TEMP 'scoop'
+          $env:SCOOP_CONFIG = Join-Path $env:RUNNER_TEMP 'scoop-config'
+          $app = Join-Path $env:SCOOP 'apps/scoop/current'
+          git clone --quiet --depth 1 --branch v0.6.0 https://github.com/ScoopInstaller/Scoop.git $app
+          if ((git -C $app rev-parse HEAD) -ne 'e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f') { throw 'Unexpected Scoop revision' }
+          $scoop = Join-Path $app 'bin/scoop.ps1'
+          & $scoop config last_update (Get-Date).ToString('o')
+          & $scoop bucket add orxan-portscope "$env:GITHUB_WORKSPACE"
+          & $scoop install orxan-portscope/portscope
+          $version = (Get-Content bucket/portscope.json -Raw | ConvertFrom-Json).version
+          if ((& "$env:SCOOP/shims/portscope.exe" --version) -ne "portscope $version") { throw 'Scoop installation failed' }
