@@ -57,6 +57,8 @@ jobs:
           git clone --quiet --depth 1 --branch v0.6.0 https://github.com/ScoopInstaller/Scoop.git $app
           if ((git -C $app rev-parse HEAD) -ne 'e6aa3b366bdee8ed138c1e0f7b85192ebdd35d0f') { throw 'Unexpected Scoop revision' }
           $scoop = Join-Path $app 'bin/scoop.ps1'
+          New-Item -ItemType Directory -Force "$env:SCOOP/shims", "$env:SCOOP/buckets" | Out-Null
+          $env:Path = "$env:SCOOP/shims;$env:Path"
           & $scoop config last_update (Get-Date).ToString('o')
           & $scoop bucket add orxan-portscope "$env:GITHUB_WORKSPACE"
           & $scoop install orxan-portscope/portscope
