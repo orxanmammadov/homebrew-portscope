@@ -1,0 +1,50 @@
+name: Install packages
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  brew:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test the checked-out formula
+        run: |
+          if [ -x /home/linuxbrew/.linuxbrew/bin/brew ]; then
+            eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          fi
+          mkdir -p "$(brew --repository)/Library/Taps/local/homebrew-portscope/Formula"
+          cp Formula/portscope.rb "$(brew --repository)/Library/Taps/local/homebrew-portscope/Formula/"
+          brew install local/portscope/portscope
+          brew test local/portscope/portscope
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify the Windows archive and both manifests
+        shell: pwsh
+        run: |
+          $manifest = Get-Content bucket/portscope.json -Raw | ConvertFrom-Json
+          $asset = $manifest.architecture.'64bit'
+          $yaml = Get-Content winget/*.yaml -Raw
+          if (!$yaml.Contains($asset.url) -or !$yaml.Contains($asset.hash.ToUpperInvariant())) { throw 'Manifest mismatch' }
+          Invoke-WebRequest $asset.url -OutFile package.zip
+          if ((Get-FileHash package.zip).Hash -ne $asset.hash) { throw 'Checksum mismatch' }
+          Expand-Archive package.zip -DestinationPath staging
+          if ((& "./staging/$($manifest.bin)" --version) -ne "portscope $($manifest.version)") { throw 'Wrong version' }
