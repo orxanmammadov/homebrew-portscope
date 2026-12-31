@@ -60,7 +60,12 @@ jobs:
           New-Item -ItemType Directory -Force "$env:SCOOP/shims", "$env:SCOOP/buckets" | Out-Null
           $env:Path = "$env:SCOOP/shims;$env:Path"
           & $scoop config last_update (Get-Date).ToString('o')
-          & $scoop bucket add orxan-portscope "$env:GITHUB_WORKSPACE"
+          if ($env:GITHUB_EVENT_NAME -eq 'push') {
+            & $scoop bucket add orxan-portscope https://github.com/orxanmammadov/homebrew-portscope
+          } else {
+            git clone --quiet "$env:GITHUB_WORKSPACE" "$env:SCOOP/buckets/orxan-portscope"
+          }
+          if ($LASTEXITCODE) { throw 'Bucket setup failed' }
           & $scoop install orxan-portscope/portscope
           $version = (Get-Content bucket/portscope.json -Raw | ConvertFrom-Json).version
           if ((& "$env:SCOOP/shims/portscope.exe" --version) -ne "portscope $version") { throw 'Scoop installation failed' }
