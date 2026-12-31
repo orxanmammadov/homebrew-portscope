@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.singleton.1.9.0.schema.json
+
+PackageIdentifier: OrxanMammadov.PortScope
+PackageVersion: 0.2.0
+PackageLocale: en-US
+Publisher: Orxan Mammadov
+PackageName: PortScope
+PackageUrl: https://github.com/orxanmammadov/portscope
+License: MIT
+LicenseUrl: https://github.com/orxanmammadov/portscope/blob/v0.2.0/LICENSE
+ShortDescription: Find processes listening on local TCP ports
+ReleaseNotesUrl: https://github.com/orxanmammadov/portscope/releases/tag/v0.2.0
+InstallerType: zip
+NestedInstallerType: portable
+NestedInstallerFiles:
+  - RelativeFilePath: portscope.exe
+    PortableCommandAlias: portscope
+Installers:
+  - Architecture: x64
+    InstallerUrl: https://github.com/orxanmammadov/portscope/releases/download/v0.2.0/portscope-windows-x86_64.zip
+    InstallerSha256: 55472675B4B29E7EC8F94C8395318B3F70C9390B67140E90DBD433B049A892C8
+ManifestType: singleton
+ManifestVersion: 1.9.0

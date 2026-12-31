@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "description": "Find processes listening on local TCP ports",
+    "homepage": "https://github.com/orxanmammadov/portscope",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/orxanmammadov/portscope/releases/download/v0.2.0/portscope-windows-x86_64.zip",
+            "hash": "55472675b4b29e7ec8f94c8395318b3f70c9390b67140e90dbd433b049a892c8"
+        }
+    },
+    "bin": "portscope.exe"
+}
